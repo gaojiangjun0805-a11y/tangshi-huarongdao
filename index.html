@@ -447,7 +447,8 @@
     refreshStatus();
   }
   function refreshStatus(){
-    for(let i=0;i<SIZE;i++){ const n=state[i]; if(n===EMPTY||!tiles[n]) continue; const t=tiles[n]; t.classList.toggle('correct', n===i+1); t.classList.toggle('movable', !won&&inLineWithEmpty(i)); }
+    // judge by the CHARACTER shown, not the tile id, so repeated chars (e.g. 明/月) are interchangeable
+    for(let i=0;i<SIZE;i++){ const n=state[i]; if(n===EMPTY||!tiles[n]) continue; const t=tiles[n]; t.classList.toggle('correct', CHARS[n-1]===CHARS[i]); t.classList.toggle('movable', !won&&inLineWithEmpty(i)); }
     if(ghostEl) ghostEl.classList.toggle('lit', won);
   }
   function slideOne(cell){ const e=emptyIndex(); [state[cell],state[e]]=[state[e],state[cell]]; const n=state[e]; const p=cellPos(e); tiles[n].style.left=p.x+'px'; tiles[n].style.top=p.y+'px'; return e; }
@@ -488,7 +489,7 @@
     },{passive:true});
     el.addEventListener('click',e=>{ if(swiped){ e.stopImmediatePropagation(); swiped=false; } }, true);
   }
-  function isSolved(){ for(let i=0;i<SIZE-1;i++) if(state[i]!==i+1) return false; return state[SIZE-1]===EMPTY; }
+  function isSolved(){ if(state[SIZE-1]!==EMPTY) return false; for(let i=0;i<SIZE-1;i++){ const n=state[i]; if(n===EMPTY||CHARS[n-1]!==CHARS[i]) return false; } return true; }
   function shuffle(){
     state=[...Array(SIZE).keys()].slice(1).concat(0);
     let e=SIZE-1, prev=-1; const steps=Math.max(200, SIZE*14);
